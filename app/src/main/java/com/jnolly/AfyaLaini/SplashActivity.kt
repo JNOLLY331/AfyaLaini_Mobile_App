@@ -20,6 +20,7 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
+        displayAppVersion()
         startSplashAnimations()
 
         Handler(Looper.getMainLooper()).postDelayed({
@@ -49,6 +50,16 @@ class SplashActivity : AppCompatActivity() {
                 navigateToLogin()
             }
         }, 1500)
+    }
+
+    private fun displayAppVersion() {
+        val tvVersion = findViewById<TextView>(R.id.tvVersion) ?: return
+        try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            tvVersion.text = "v${pInfo.versionName}"
+        } catch (e: Exception) {
+            tvVersion.text = "v1.0.0"
+        }
     }
 
     private fun startSplashAnimations() {

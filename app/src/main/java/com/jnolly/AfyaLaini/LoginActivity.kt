@@ -2,7 +2,6 @@ package com.jnolly.AfyaLaini
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Patterns
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -12,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.jnolly.AfyaLaini.utils.SecurityUtils
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
@@ -28,10 +28,10 @@ class LoginActivity : AppCompatActivity() {
         val progressBar = findViewById<ProgressBar>(R.id.progressBar)
 
         btnLogin.setOnClickListener {
-            val email = etEmail.text.toString().trim()
+            val email = SecurityUtils.sanitizeInput(etEmail.text.toString())
             val password = etPassword.text.toString().trim()
 
-            if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            if (!SecurityUtils.isValidEmail(email)) {
                 etEmail.error = "Please enter a valid email address"
                 etEmail.requestFocus()
                 return@setOnClickListener

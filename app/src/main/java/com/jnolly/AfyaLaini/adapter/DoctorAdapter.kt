@@ -34,11 +34,17 @@ class DoctorAdapter(
         val doctor = doctors[position]
         holder.name.text = doctor.name
         holder.specialty.text = doctor.specialty
-        Glide.with(holder.image.context)
-            .load(doctor.photoUrl)
-            .placeholder(R.drawable.placeholder_doctor)
-            .transform(CircleCrop())
-            .into(holder.image)
+
+        if (doctor.photoUrl.isNullOrEmpty()) {
+            holder.image.setImageResource(R.drawable.placeholder_doctor)
+        } else {
+            Glide.with(holder.image.context)
+                .load(doctor.photoUrl)
+                .placeholder(R.drawable.placeholder_doctor)
+                .error(R.drawable.placeholder_doctor)
+                .transform(CircleCrop())
+                .into(holder.image)
+        }
 
         val open = { onClick(doctor) }
         holder.itemView.setOnClickListener { open() }

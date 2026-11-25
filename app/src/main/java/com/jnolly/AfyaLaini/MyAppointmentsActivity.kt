@@ -17,7 +17,6 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import com.jnolly.AfyaLaini.adapter.AppointmentAdapter
 import com.jnolly.AfyaLaini.model.Appointment
 
@@ -110,23 +109,25 @@ class MyAppointmentsActivity : AppCompatActivity() {
 
     private fun loadAppointments(status: String, adapter: AppointmentAdapter) {
         val uid = auth.currentUser?.uid ?: return
-        
-        var query = db.collection("appointments")
+
+        // Single field equality query requires NO composite index in Firestore
+        db.collection("appointments")
             .whereEqualTo("patientId", uid)
-
-        if (status == "upcoming") {
-            query = query.whereEqualTo("status", "upcoming")
-        } else {
-            // Include both completed and cancelled in past tab
-            query = query.whereIn("status", listOf("completed", "cancelled"))
-        }
-
-        query.orderBy("createdAt", Query.Direction.DESCENDING)
             .get()
             .addOnSuccessListener { snapshot ->
-                val appointments = snapshot.documents.mapNotNull { it.toObject(Appointment::class.java) }
-                adapter.submitList(appointments)
-                updateEmptyState(appointments.isEmpty())
+                val allUserAppointments = snapshot.documents.mapNotNull { it.toObject(Appointment::class.java) }
+                val filtered = allUserAppointments
+                    .filter { appt ->
+                        if (status == "upcoming") {
+                            appt.status == "upcoming"
+                        } else {
+                            appt.status == "completed" || appt.status == "cancelled"
+                        }
+                    }
+                    .sortedByDescending { it.createdAt }
+
+                adapter.submitList(filtered)
+                updateEmptyState(filtered.isEmpty())
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "Could not load appointments: ${e.message}", Toast.LENGTH_SHORT).show()

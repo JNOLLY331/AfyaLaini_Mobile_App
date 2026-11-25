@@ -45,42 +45,70 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="28dp"
+            android:layout_marginBottom="24dp"
             android:text="Create your account to get started"
             android:textColor="@color/text_secondary"
             android:textSize="15sp" />
 
-        <!-- Role Selection -->
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupRole"
+        <!-- Role Selection Card -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.AfyaLaini.CardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:singleSelection="true"
-            app:chipSpacing="12dp"
-            android:gravity="center">
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="@color/surface">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipPatient"
-                style="@style/Widget.AfyaLaini.Chip"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Patient"
-                android:checked="true"
-                android:checkable="true"
-                app:chipIcon="@drawable/ic_patient"
-                app:chipIconSize="20dp" />
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:gravity="center">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipStaff"
-                style="@style/Widget.AfyaLaini.Chip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Staff"
-                android:checkable="true"
-                app:chipIcon="@drawable/ic_staff"
-                app:chipIconSize="20dp" />
-        </com.google.android.material.chip.ChipGroup>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SELECT ACCOUNT TYPE"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.05"
+                    android:layout_marginBottom="12dp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupRole"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="true"
+                    app:chipSpacing="12dp"
+                    android:gravity="center">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipPatient"
+                        style="@style/Widget.AfyaLaini.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Patient"
+                        android:checked="true"
+                        android:checkable="true"
+                        app:chipIcon="@drawable/ic_patient"
+                        app:chipIconSize="20dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipStaff"
+                        style="@style/Widget.AfyaLaini.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Staff"
+                        android:checkable="true"
+                        app:chipIcon="@drawable/ic_staff"
+                        app:chipIconSize="20dp" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Full Name Field -->
         <com.google.android.material.textfield.TextInputLayout
@@ -146,7 +174,7 @@
             style="@style/Widget.AfyaLaini.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="16dp"
             app:startIconDrawable="@drawable/ic_phone"
             android:hint="Phone Number (optional)">
 
@@ -158,6 +186,29 @@
                 android:autofillHints="phone"
                 android:textColor="@color/text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Terms and Conditions Checkbox -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="20dp">
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cbTerms"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:buttonTint="@color/brand_primary" />
+
+            <TextView
+                android:id="@+id/tvTerms"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="I agree to the Terms &amp; Conditions and Privacy Policy"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <!-- Interactive Loading Progress Spinner -->
         <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -176,6 +227,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Create Account" />
+
+        <!-- Already have account link -->
+        <TextView
+            android:id="@+id/tvLoginLink"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="20dp"
+            android:text="Already have an account? Sign In"
+            android:textColor="@color/text_link"
+            android:textSize="14sp" />
 
     </LinearLayout>
 </ScrollView>

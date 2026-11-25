@@ -155,10 +155,12 @@
     <!-- Button Styles -->
     <style name="Widget.AfyaLaini.Button" parent="Widget.Material3.Button">
         <item name="cornerRadius">12dp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="backgroundTint">@color/brand_primary</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:paddingVertical">14dp</item>
-        <item name="android:paddingHorizontal">24dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:paddingHorizontal">20dp</item>
         <item name="rippleColor">@color/brand_primary_variant</item>
     </style>
 

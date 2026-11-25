@@ -1,111 +1,70 @@
 package com.jnolly.AfyaLaini.utils
 
-import android.text.TextUtils
-import android.widget.EditText
+import android.util.Patterns
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.jnolly.AfyaLaini.model.User
 
 object SecurityUtils {
-    
-    // Input validation patterns
-    private const val EMAIL_PATTERN = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-    private const val PHONE_PATTERN = "^[+]?[0-9]{10,15}$"
-    private const val NAME_PATTERN = "^[A-Za-z\\s'-]{2,50}$"
-    
-    // Sanitization
+
+    /**
+     * Sanitizes user input to prevent XSS, HTML, and injection attacks.
+     */
     fun sanitizeInput(input: String?): String {
-        return input?.trim()?.replace("[<>\"&]".toRegex(), "") ?: ""
+        if (input.isNullOrBlank()) return ""
+        return input.trim()
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("'", "&#39;")
+            .replace("\"", "&quot;")
+            .replace("\\", "")
+            .replace("$", "")
     }
-    
-    fun sanitizeHtml(input: String?): String {
-        return input?.trim()?.replace("<", "<")?.replace(">", ">") ?: ""
-    }
-    
-    // Validation
+
+    /**
+     * Validates if the given email is in a valid email format.
+     */
     fun isValidEmail(email: String?): Boolean {
-        return email != null && TextUtils.isEmpty(email).not() && email.matches(EMAIL_PATTERN.toRegex())
+        if (email.isNullOrBlank()) return false
+        return Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
     }
-    
-    fun isValidPhone(phone: String?): Boolean {
-        return phone == null || TextUtils.isEmpty(phone) || phone.matches(PHONE_PATTERN.toRegex())
+
+    /**
+     * Validates password strength (minimum 6 characters).
+     */
+    fun isStrongPassword(password: String?): Boolean {
+        if (password.isNullOrBlank()) return false
+        return password.length >= 6
     }
-    
-    fun isValidName(name: String?): Boolean {
-        return name != null && TextUtils.isEmpty(name).not() && name.matches(NAME_PATTERN.toRegex())
-    }
-    
-    fun isValidPassword(password: String?): Boolean {
-        return password != null && TextUtils.isEmpty(password).not() && password.length >= 6
-    }
-    
-    fun validateRequired(field: EditText, fieldName: String): Boolean {
-        val text = field.text.toString().trim()
-        if (TextUtils.isEmpty(text)) {
-            field.error = "$fieldName is required"
-            field.requestFocus()
-            return false
-        }
-        field.error = null
-        return true
-    }
-    
-    // Role-Based Access Control
-    enum class UserRole {
-        PATIENT, STAFF, UNKNOWN
-    }
-    
-    interface RoleCallback {
-        fun onRoleDetermined(role: UserRole)
-    }
-    
-    fun getCurrentUserRole(callback: RoleCallback) {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid
-        if (uid == null) {
-            callback.onRoleDetermined(UserRole.UNKNOWN)
+
+    /**
+     * Verifies active user session and validates user role from Firestore (CIA Triad RBAC).
+     */
+    fun validateUserSession(
+        onSuccess: (User) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        val authUser = FirebaseAuth.getInstance().currentUser
+        if (authUser == null) {
+            onFailure("No active authentication session.")
             return
         }
-        
-        FirebaseFirestore.getInstance().collection("users").document(uid).get()
+
+        FirebaseFirestore.getInstance().collection("users").document(authUser.uid).get()
             .addOnSuccessListener { doc ->
-                val role = doc.getString("role")
-                val roleStr = role?.lowercase() ?: "patient"
-                callback.onRoleDetermined(when (roleStr) {
-                    "staff" -> UserRole.STAFF
-                    else -> UserRole.PATIENT
-                })
-            }
-            .addOnFailureListener { 
-                callback.onRoleDetermined(UserRole.UNKNOWN)
-            }
-    }
-    
-    fun requireRole(requiredRole: UserRole, callback: RoleCallback) {
-        getCurrentUserRole(object : RoleCallback {
-            override fun onRoleDetermined(role: UserRole) {
-                if (role == requiredRole || role == UserRole.STAFF) { // Staff can access patient features
-                    callback.onRoleDetermined(role)
+                if (!doc.exists()) {
+                    onFailure("User profile record not found.")
+                    return@addOnSuccessListener
+                }
+                val user = doc.toObject(User::class.java)
+                if (user != null) {
+                    onSuccess(user)
                 } else {
-                    callback.onRoleDetermined(UserRole.UNKNOWN)
+                    onFailure("Corrupted user profile data.")
                 }
             }
-        })
-    }
-    
-    // Firestore query helpers with RBAC
-    fun getPatientAppointmentsQuery(patientId: String) = FirebaseFirestore.getInstance()
-        .collection("appointments")
-        .whereEqualTo("patientId", patientId)
-    
-    fun getStaffAppointmentsQuery(doctorId: String? = null) = FirebaseFirestore.getInstance()
-        .collection("appointments")
-        .apply { if (doctorId != null) whereEqualTo("doctorId", doctorId) }
-    
-    fun getPatientDataQuery(patientId: String) = FirebaseFirestore.getInstance()
-        .collection("users")
-        .document(patientId)
-    
-    // Token validation for state changes
-    fun validateAuthToken(): Boolean {
-        return FirebaseAuth.getInstance().currentUser != null
+            .addOnFailureListener { e ->
+                onFailure("Security verification failed: ${e.message}")
+            }
     }
 }

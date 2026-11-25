@@ -9,7 +9,8 @@ import com.jnolly.AfyaLaini.R
 import com.jnolly.AfyaLaini.model.Appointment
 
 class QueueRowAdapter(
-    private val rows: MutableList<Appointment>
+    private val rows: MutableList<Appointment>,
+    private val onItemClick: (Appointment) -> Unit = {}
 ) : RecyclerView.Adapter<QueueRowAdapter.ViewHolder>() {
     private var nowServing = 0
 
@@ -33,13 +34,15 @@ class QueueRowAdapter(
         holder.time.text = appt.timeSlot
         holder.nowBadge.visibility =
             if (appt.queueNumber == nowServing) View.VISIBLE else View.GONE
-        
+
         // Update card appearance for now serving
         if (appt.queueNumber == nowServing) {
             holder.itemView.setBackgroundResource(R.drawable.bg_queue_now_serving)
         } else {
             holder.itemView.setBackgroundResource(R.drawable.bg_queue_normal)
         }
+
+        holder.itemView.setOnClickListener { onItemClick(appt) }
     }
 
     override fun getItemCount() = rows.size

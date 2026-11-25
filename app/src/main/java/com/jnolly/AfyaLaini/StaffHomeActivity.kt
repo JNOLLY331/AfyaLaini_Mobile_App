@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -29,7 +30,6 @@ import java.util.Locale
 
 class StaffHomeActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
-    private val auth = FirebaseAuth.getInstance()
     private lateinit var adapter: QueueRowAdapter
     private var doctors: List<Doctor> = emptyList()
     private var selectedDoctorId: String? = null
@@ -61,8 +61,32 @@ class StaffHomeActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerQueue)
         recyclerView.layoutManager = LinearLayoutManager(this)
-        adapter = QueueRowAdapter(mutableListOf())
+        adapter = QueueRowAdapter(mutableListOf()) { appointment ->
+            showPatientDetailDialog(appointment)
+        }
         recyclerView.adapter = adapter
+    }
+
+    private fun showPatientDetailDialog(appointment: Appointment) {
+        val builder = MaterialAlertDialogBuilder(this)
+        builder.setTitle("Patient Queue Record")
+        builder.setMessage(
+            "Patient Name: ${appointment.patientName}\n" +
+            "Queue Number: #${appointment.queueNumber}\n" +
+            "Appointment Time: ${appointment.timeSlot}\n" +
+            "Date: ${appointment.date}\n" +
+            "Status: ${appointment.status.replaceFirstChar { it.uppercase() }}"
+        )
+        builder.setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+        builder.setNeutralButton("Mark Complete") { dialog, _ ->
+            db.collection("appointments").document(appointment.id)
+                .update("status", "completed")
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Appointment marked as completed", Toast.LENGTH_SHORT).show()
+                }
+            dialog.dismiss()
+        }
+        builder.show()
     }
 
     private fun setupButtons() {
@@ -78,7 +102,12 @@ class StaffHomeActivity : AppCompatActivity() {
                 it.toObject(Doctor::class.java)?.apply { id = it.id }
             }
             val spinner = findViewById<Spinner>(R.id.spinnerDoctors)
-            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, doctors.map { it.name })
+            val adapter = ArrayAdapter(
+                this,
+                R.layout.item_spinner_doctor,
+                doctors.map { "${it.name} • ${it.specialty}" }
+            )
+            adapter.setDropDownViewResource(R.layout.item_spinner_dropdown_doctor)
             spinner.adapter = adapter
 
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -103,11 +132,11 @@ class StaffHomeActivity : AppCompatActivity() {
 
         appointmentsListener = db.collection("appointments")
             .whereEqualTo("doctorId", doctorId)
-            .whereEqualTo("date", today)
-            .whereEqualTo("status", "upcoming")
-            .orderBy("queueNumber")
             .addSnapshotListener { snapshot, _ ->
-                val appointments = snapshot?.documents?.mapNotNull { it.toObject(Appointment::class.java) } ?: emptyList()
+                val appointments = snapshot?.documents?.mapNotNull { it.toObject(Appointment::class.java) }
+                    ?.filter { it.date == today && it.status == "upcoming" }
+                    ?.sortedBy { it.queueNumber } ?: emptyList()
+
                 adapter.submitList(appointments)
                 findViewById<TextView>(R.id.tvWaitingCount).text = appointments.size.toString()
                 val btnCall = findViewById<Button>(R.id.btnCallNext)
@@ -167,7 +196,7 @@ class StaffHomeActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.toolbar_menu, menu)
+        menuInflater.inflate(R.menu.staff_toolbar_menu, menu)
         return true
     }
 
@@ -177,17 +206,12 @@ class StaffHomeActivity : AppCompatActivity() {
                 onBackPressed()
                 true
             }
-            R.id.action_notifications -> {
-                Toast.makeText(this, "Staff Dashboard Active", Toast.LENGTH_SHORT).show()
+            R.id.action_status -> {
+                Toast.makeText(this, "Staff Live System Active", Toast.LENGTH_SHORT).show()
                 true
             }
-            R.id.action_logout -> {
-                auth.signOut()
-                Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show()
-                val intent = Intent(this, LoginActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
-                finish()
+            R.id.action_profile -> {
+                startActivity(Intent(this, ProfileActivity::class.java))
                 true
             }
             else -> super.onOptionsItemSelected(item)

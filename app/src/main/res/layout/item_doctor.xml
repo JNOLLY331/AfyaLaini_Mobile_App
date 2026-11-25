@@ -23,7 +23,8 @@
             android:layout_height="60dp"
             android:contentDescription="Doctor photo"
             android:scaleType="centerCrop"
-            android:background="@color/surface_variant" />
+            android:src="@drawable/placeholder_doctor"
+            android:background="@android:color/transparent" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -74,12 +75,16 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBook"
+            style="@style/Widget.AfyaLaini.Button"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="Book"
-            android:textAppearance="@style/TextAppearance.AfyaLaini.LabelMedium"
+            android:layout_height="wrap_content"
             android:paddingHorizontal="20dp"
-            style="@style/Widget.AfyaLaini.Button" />
+            android:paddingVertical="10dp"
+            android:text="Book"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/brand_primary" />
 
     </LinearLayout>
 

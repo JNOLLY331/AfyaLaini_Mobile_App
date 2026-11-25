@@ -15,18 +15,21 @@
 
         <!-- Branded Logo Container with Launcher Icon -->
         <FrameLayout
-            android:layout_width="88dp"
-            android:layout_height="88dp"
-            android:layout_gravity="center"
-            android:layout_marginBottom="20dp"
-            android:background="@drawable/bg_splash_logo_ring"
-            android:padding="10dp">
+            android:id="@+id/flLogoContainer"
+            android:layout_width="70dp"
+            android:layout_height="65dp"
+            android:layout_marginBottom="28dp"
+            android:background="@color/brand_primary"
+            android:padding="0dp">
 
+
+            <!-- Foreground Launcher Icon as Splash Logo -->
             <ImageView
-                android:layout_width="match_parent"
+                android:id="@+id/ivSplashLogo"
+                android:layout_width="75dp"
                 android:layout_height="match_parent"
-                android:src="@drawable/ic_launcher_foreground"
-                android:contentDescription="@string/app_name" />
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_launcher_foreground" />
         </FrameLayout>
 
         <!-- App Name & Tagline -->

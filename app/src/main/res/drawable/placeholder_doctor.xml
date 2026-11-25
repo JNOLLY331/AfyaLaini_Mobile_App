@@ -4,13 +4,18 @@
     android:height="100dp"
     android:viewportWidth="100"
     android:viewportHeight="100">
+    <!-- Light Teal Circle Background -->
     <path
         android:fillColor="@color/brand_primary_light"
-        android:pathData="M0,50 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0" />
+        android:pathData="M50,0 C77.61,0 100,22.39 100,50 C100,77.61 77.61,100 50,100 C22.39,100 0,77.61 0,50 C0,22.39 22.39,0 50,0 Z" />
+
+    <!-- Standard User Head -->
     <path
         android:fillColor="@color/brand_primary"
-        android:pathData="M50,20A30,30 0 1,0 50,80A30,30 0 1,0 50,20Z" />
+        android:pathData="M50,22 C59.39,22 67,29.61 67,39 C67,48.39 59.39,56 50,56 C40.61,56 33,48.39 33,39 C33,29.61 40.61,22 50,22 Z" />
+
+    <!-- Standard User Shoulders/Body -->
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M42,40V60H34V40H20V30H34V20H42V30H56V20H64V30H56V40H64V60H56V60H42Z" />
+        android:fillColor="@color/brand_primary"
+        android:pathData="M50,62 C68.5,62 83,72.5 83,86 C83,87.5 81.5,88 80,88 H20 C18.5,88 17,87.5 17,86 C17,72.5 31.5,62 50,62 Z" />
 </vector>

@@ -67,14 +67,29 @@
 
     </LinearLayout>
 
-    <!-- Footer Text -->
-    <TextView
+    <!-- Footer Section -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:text="@string/powered_by"
-        android:textColor="#90FFFFFF"
-        android:textSize="13sp" />
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/powered_by"
+            android:textColor="#90FFFFFF"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvVersion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#B0FFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
 
 </RelativeLayout>
