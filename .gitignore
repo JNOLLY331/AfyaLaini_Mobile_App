@@ -13,3 +13,17 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+.gradle/
+.kotlin/
+.idea/
+.kilo/
+build/
+local.properties
+
+.gradle/
+.kotlin/
+.idea/
+.kilo/
+build/
+local.properties
